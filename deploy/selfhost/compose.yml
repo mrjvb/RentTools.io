@@ -1,0 +1,77 @@
+# Self-hosted RentTools: app + Caddy (automatic HTTPS) + calendar-sync ticker.
+# Run from the repository root:
+#   docker compose -f deploy/selfhost/compose.yml --env-file deploy/selfhost/.env <command>
+# See deploy/selfhost/README.md for the full walkthrough.
+
+name: renttools
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-selfhost}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_LEGACY_PASSPORT_OCR_ENABLED: ${NEXT_PUBLIC_LEGACY_PASSPORT_OCR_ENABLED:-true}
+    image: renttools-site:${GIT_COMMIT_SHA:-selfhost}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      GIT_COMMIT_SHA: ${GIT_COMMIT_SHA:-selfhost}
+      DATABASE_URL: file:/app/data/prod.db
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/public/uploads
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Calls the sync endpoint every 5 minutes; the app itself enforces the
+  # admin-configured interval and prevents overlapping runs.
+  cron:
+    image: curlimages/curl:latest
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          sleep 300
+          if curl -fsS -m 540 -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/calendar/cron >/dev/null; then
+            echo "$$(date -u +%FT%TZ) sync OK"
+          else
+            echo "$$(date -u +%FT%TZ) sync FAILED"
+          fi
+        done
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -135,3 +135,9 @@ design/
 /mob-*.png
 /screenshot-*.png
 /page-*.png
+
+# Self-hosted Docker runtime state (deploy/selfhost)
+/deploy/selfhost/.env
+/deploy/selfhost/data/
+/deploy/selfhost/uploads/
+/deploy/selfhost/backups/
