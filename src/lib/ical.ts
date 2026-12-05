@@ -8,6 +8,8 @@ export interface ICalEvent {
   summary: string;
   startDate: string; // YYYY-MM-DD
   endDate: string;   // YYYY-MM-DD
+  /** Unescaped DESCRIPTION text from an imported feed, when present. */
+  description?: string;
 }
 
 /**
@@ -72,13 +74,19 @@ export function parseICal(icalText: string): ICalEvent[] {
       }
       if (endDate <= startDate) throw new Error("Invalid iCal event date range");
       seenUIDs.add(uid);
-      events.push({ uid, summary: fields.get("SUMMARY") || "", startDate, endDate });
+      const description = unescapeICalText(fields.get("DESCRIPTION") || "");
+      events.push({ uid, summary: fields.get("SUMMARY") || "", startDate, endDate, ...(description ? { description } : {}) });
       continue;
     }
     if (components.join("/") === "VCALENDAR/VEVENT") fields.set(name, value);
   }
   if (components.length > 0) throw new Error("Incomplete iCal component");
   return events;
+}
+
+/** Reverse RFC 5545 TEXT escaping: `\n` → newline, `\,` `\;` `\\` → literal. */
+export function unescapeICalText(value: string): string {
+  return value.replace(/\\([nN,;\\])/g, (_, ch: string) => (ch === "n" || ch === "N" ? "\n" : ch));
 }
 
 /**

@@ -9,6 +9,11 @@ describe("request-path logging", () => {
       .toBe("/api/g/[redacted]/draft");
   });
 
+  it("redacts the private booking-calendar token", () => {
+    expect(redactSensitiveRequestPath("/api/calendar/bookings/abcDEF123_-xyz.ics"))
+      .toBe("/api/calendar/bookings/[redacted]");
+  });
+
   it("does not alter ordinary routes", () => {
     expect(redactSensitiveRequestPath("/dashboard")).toBe("/dashboard");
   });

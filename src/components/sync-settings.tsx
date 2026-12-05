@@ -40,6 +40,15 @@ interface CopyShape {
   secCalendars: string;
   secStayRules: string;
   secAccess: string;
+  bookingCalTitle: string;
+  bookingCalDesc: string;
+  bookingCalWarning: string;
+  bookingCalOff: string;
+  bookingCalCreate: string;
+  bookingCalDisable: string;
+  bookingCalRotateNote: string;
+  copy: string;
+  copied: string;
 }
 
 const COPY: Record<Locale, CopyShape> = {
@@ -75,6 +84,15 @@ const COPY: Record<Locale, CopyShape> = {
     secCalendars: "Calendars",
     secStayRules: "Stay rules",
     secAccess: "Access & sharing",
+    bookingCalTitle: "Private booking calendar",
+    bookingCalDesc: "Subscribe to this link in Google Calendar, Apple Calendar or Outlook to see every booking (from RentTools and from all connected platforms) with the guest name, channel and booking details.",
+    bookingCalWarning: "Anyone with this link can see your guests' names. Keep it to yourself, and never paste it into Airbnb, Booking.com or another platform; those need the export links above.",
+    bookingCalOff: "The private booking calendar is turned off.",
+    bookingCalCreate: "Create link",
+    bookingCalDisable: "Turn off",
+    bookingCalRotateNote: "Rotating creates a new link and stops the old one from working.",
+    copy: "Copy",
+    copied: "Copied",
     hubNote:
       "Keep RentTools as your only hub. Connect each platform here — and turn off any calendar links you set up directly between platforms (e.g. Airbnb → Booking). When every platform syncs only through RentTools, each booking is counted once. If platforms also sync to each other, the same booking echoes around and can show up as a phantom double-booking.",
   },
@@ -110,6 +128,15 @@ const COPY: Record<Locale, CopyShape> = {
     secCalendars: "Календари",
     secStayRules: "Правила проживания",
     secAccess: "Доступ и совместная работа",
+    bookingCalTitle: "Личный календарь бронирований",
+    bookingCalDesc: "Подпишитесь на эту ссылку в Google Календаре, Apple Календаре или Outlook, чтобы видеть все бронирования (из RentTools и со всех подключённых площадок) с именем гостя, каналом и деталями брони.",
+    bookingCalWarning: "Любой, у кого есть эта ссылка, увидит имена ваших гостей. Не передавайте её и никогда не вставляйте в Airbnb, Booking.com или другие площадки — для них нужны ссылки экспорта выше.",
+    bookingCalOff: "Личный календарь бронирований выключен.",
+    bookingCalCreate: "Создать ссылку",
+    bookingCalDisable: "Выключить",
+    bookingCalRotateNote: "Обновление создаёт новую ссылку, а старая перестаёт работать.",
+    copy: "Копировать",
+    copied: "Скопировано",
     hubNote:
       "Пусть RentTools будет единственным узлом. Подключайте каждую платформу здесь — и отключите прямые связи календарей между платформами (например, Airbnb → Booking). Когда все платформы синхронизируются только через RentTools, каждая бронь учитывается один раз. Если платформы синхронизируются ещё и друг с другом, одна бронь «отражается» по кругу и может выглядеть как двойное бронирование.",
   },
@@ -145,6 +172,15 @@ const COPY: Record<Locale, CopyShape> = {
     secCalendars: "Kalender",
     secStayRules: "Aufenthaltsregeln",
     secAccess: "Zugriff & Freigabe",
+    bookingCalTitle: "Privater Buchungskalender",
+    bookingCalDesc: "Abonniere diesen Link in Google Kalender, Apple Kalender oder Outlook, um jede Buchung (aus RentTools und allen verbundenen Plattformen) mit Gastname, Kanal und Buchungsdetails zu sehen.",
+    bookingCalWarning: "Jeder mit diesem Link sieht die Namen deiner Gäste. Behalte ihn für dich und füge ihn niemals bei Airbnb, Booking.com oder einer anderen Plattform ein – dafür sind die Export-Links oben da.",
+    bookingCalOff: "Der private Buchungskalender ist ausgeschaltet.",
+    bookingCalCreate: "Link erstellen",
+    bookingCalDisable: "Ausschalten",
+    bookingCalRotateNote: "Beim Rotieren entsteht ein neuer Link, der alte funktioniert dann nicht mehr.",
+    copy: "Kopieren",
+    copied: "Kopiert",
     hubNote:
       "Behalten Sie RentTools als einzigen Knotenpunkt. Verbinden Sie jede Plattform hier — und schalten Sie direkte Kalender-Verknüpfungen zwischen den Plattformen ab (z. B. Airbnb → Booking). Wenn alle Plattformen nur über RentTools synchronisieren, wird jede Buchung einmal gezählt. Synchronisieren sich die Plattformen zusätzlich untereinander, läuft dieselbe Buchung im Kreis und kann als Doppelbuchung erscheinen.",
   },
@@ -180,6 +216,15 @@ const COPY: Record<Locale, CopyShape> = {
     secCalendars: "Calendriers",
     secStayRules: "Règles de séjour",
     secAccess: "Accès et partage",
+    bookingCalTitle: "Calendrier privé des réservations",
+    bookingCalDesc: "Abonnez-vous à ce lien dans Google Agenda, Apple Calendrier ou Outlook pour voir chaque réservation (RentTools et toutes les plateformes connectées) avec le nom du voyageur, le canal et les détails de la réservation.",
+    bookingCalWarning: "Toute personne disposant de ce lien voit le nom de vos voyageurs. Gardez-le pour vous et ne le collez jamais dans Airbnb, Booking.com ou une autre plateforme : elles ont besoin des liens d’export ci-dessus.",
+    bookingCalOff: "Le calendrier privé des réservations est désactivé.",
+    bookingCalCreate: "Créer le lien",
+    bookingCalDisable: "Désactiver",
+    bookingCalRotateNote: "Le renouvellement crée un nouveau lien et désactive l’ancien.",
+    copy: "Copier",
+    copied: "Copié",
     hubNote:
       "Gardez RentTools comme unique point central. Connectez chaque plateforme ici — et désactivez les liens de calendrier créés directement entre plateformes (par ex. Airbnb → Booking). Quand toutes les plateformes ne se synchronisent qu’à travers RentTools, chaque réservation est comptée une seule fois. Si les plateformes se synchronisent aussi entre elles, la même réservation tourne en boucle et peut apparaître comme une double réservation.",
   },
@@ -215,6 +260,15 @@ const COPY: Record<Locale, CopyShape> = {
     secCalendars: "Calendarios",
     secStayRules: "Reglas de estancia",
     secAccess: "Acceso y uso compartido",
+    bookingCalTitle: "Calendario privado de reservas",
+    bookingCalDesc: "Suscríbete a este enlace en Google Calendar, Apple Calendar u Outlook para ver cada reserva (de RentTools y de todas las plataformas conectadas) con el nombre del huésped, el canal y los detalles de la reserva.",
+    bookingCalWarning: "Cualquiera con este enlace puede ver los nombres de tus huéspedes. Guárdalo para ti y nunca lo pegues en Airbnb, Booking.com u otra plataforma: para ellas están los enlaces de exportación de arriba.",
+    bookingCalOff: "El calendario privado de reservas está desactivado.",
+    bookingCalCreate: "Crear enlace",
+    bookingCalDisable: "Desactivar",
+    bookingCalRotateNote: "Al renovarlo se crea un enlace nuevo y el anterior deja de funcionar.",
+    copy: "Copiar",
+    copied: "Copiado",
     hubNote:
       "Mantenga RentTools como su único punto central. Conecte cada plataforma aquí — y desactive los enlaces de calendario que haya creado directamente entre plataformas (p. ej. Airbnb → Booking). Cuando todas las plataformas se sincronizan solo a través de RentTools, cada reserva se cuenta una vez. Si las plataformas también se sincronizan entre sí, la misma reserva da vueltas en bucle y puede aparecer como una reserva doble.",
   },
@@ -250,6 +304,15 @@ const COPY: Record<Locale, CopyShape> = {
     secCalendars: "Kalenders",
     secStayRules: "Verblijfsregels",
     secAccess: "Toegang en delen",
+    bookingCalTitle: "Privé boekingskalender",
+    bookingCalDesc: "Abonneer je op deze link in Google Agenda, Apple Agenda of Outlook om elke boeking te zien (uit RentTools en van alle gekoppelde platforms), met de naam van de gast, het kanaal en de boekingsgegevens.",
+    bookingCalWarning: "Iedereen met deze link kan de namen van je gasten zien. Houd hem voor jezelf en plak hem nooit in Airbnb, Booking.com of een ander platform; daarvoor zijn de exportlinks hierboven.",
+    bookingCalOff: "De privé boekingskalender staat uit.",
+    bookingCalCreate: "Link aanmaken",
+    bookingCalDisable: "Uitzetten",
+    bookingCalRotateNote: "Vernieuwen maakt een nieuwe link aan; de oude werkt dan niet meer.",
+    copy: "Kopiëren",
+    copied: "Gekopieerd",
     hubNote:
       "Gebruik RentTools als je enige spil. Koppel hier elk platform — en zet kalenderkoppelingen uit die je rechtstreeks tussen platforms hebt ingesteld (bijv. Airbnb → Booking). Als elk platform alleen via RentTools synchroniseert, telt elke boeking één keer. Synchroniseren platforms ook onderling, dan gaat dezelfde boeking rond en kan die opduiken als een spookboeking die dubbel lijkt.",
   },
@@ -331,6 +394,45 @@ export function SyncSettings({ propertyId, propertyName, properties, minNights, 
   // Public feed token (null = public feed; non-null = ?token=… required)
   const [feedToken, setFeedToken] = useState<string | null>(null);
   const [rotating, setRotating] = useState(false);
+
+  // Private booking calendar (guest names). Separate token, separate
+  // endpoint; loaded on its own so a failure here never blanks the page.
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  const [shareTokenLoaded, setShareTokenLoaded] = useState(false);
+  const [shareBusy, setShareBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setShareTokenLoaded(false);
+    fetch(`/api/properties/${propertyId}/calendar-share-token`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        setShareToken(typeof data.calendarShareToken === "string" ? data.calendarShareToken : null);
+        setShareTokenLoaded(true);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [propertyId]);
+
+  const updateShareToken = async (method: "POST" | "DELETE") => {
+    setRequestError(null);
+    setShareBusy(true);
+    try {
+      const res = await fetch(`/api/properties/${propertyId}/calendar-share-token`, { method });
+      if (!res.ok) throw new Error("Calendar link update failed");
+      const data = await res.json();
+      setShareToken(typeof data.calendarShareToken === "string" ? data.calendarShareToken : null);
+    } catch {
+      setRequestError(requestFailed[locale]);
+    } finally {
+      setShareBusy(false);
+    }
+  };
+
+  const bookingCalendarUrl = shareToken && typeof window !== "undefined"
+    ? `${window.location.origin}/api/calendar/bookings/${shareToken}.ics`
+    : "";
 
   // Mobile-only collapse state for the always-on configuration cards
   // (buffer days, min nights, check-in/out times, booking window). They
@@ -1335,6 +1437,60 @@ export function SyncSettings({ propertyId, propertyName, properties, minNights, 
             <code className="block truncate rounded-md border border-[var(--line-2)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink-2)]">
               ?token={feedToken}
             </code>
+          )}
+        </div>
+      )}
+
+      {/* Private booking calendar — guest names for the host's own calendar
+          app. Not gated on `links`: manual reservations alone are enough. */}
+      {shareTokenLoaded && (
+        <div className="rounded-lg border border-[var(--line)] bg-[var(--bg-2)] p-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--ink)]">
+                {c.bookingCalTitle}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-3)]">
+                {c.bookingCalDesc}
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-amber-500">
+                {c.bookingCalWarning}
+              </p>
+              <p className="mt-2 text-xs text-[var(--ink-3)]">
+                {shareToken ? c.bookingCalRotateNote : c.bookingCalOff}
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {shareToken && (
+                <button
+                  onClick={() => updateShareToken("DELETE")}
+                  disabled={shareBusy}
+                  className="rounded-md px-2.5 py-1 text-xs text-[var(--ink-3)] hover:text-[var(--ink)] disabled:opacity-40"
+                >
+                  {c.bookingCalDisable}
+                </button>
+              )}
+              <button
+                onClick={() => updateShareToken("POST")}
+                disabled={shareBusy}
+                className="rounded-md bg-[var(--m-accent)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[var(--m-accent-2)] disabled:opacity-40"
+              >
+                {shareBusy ? "..." : shareToken ? c.rotate : c.bookingCalCreate}
+              </button>
+            </div>
+          </div>
+          {shareToken && (
+            <div className="flex items-center gap-2">
+              <code className="block min-w-0 flex-1 truncate rounded-md border border-[var(--line-2)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink-2)]">
+                {bookingCalendarUrl}
+              </code>
+              <button
+                onClick={() => copyUrl(bookingCalendarUrl, "booking-calendar")}
+                className="shrink-0 rounded-md bg-[var(--bg-3)] px-2.5 py-1.5 text-xs text-[var(--ink-2)] hover:bg-[var(--line-2)]"
+              >
+                {copied === "booking-calendar" ? c.copied : c.copy}
+              </button>
+            </div>
           )}
         </div>
       )}

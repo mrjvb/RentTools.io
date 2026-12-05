@@ -30,7 +30,7 @@ beforeAll(async () => {
   )`);
   await database.$executeRawUnsafe(`CREATE TABLE "CalendarEvent" (
     "id" INTEGER PRIMARY KEY, "propertyId" INTEGER, "platform" TEXT, "uid" TEXT,
-    "summary" TEXT, "startDate" TEXT, "endDate" TEXT, "createdAt" DATETIME DEFAULT CURRENT_TIMESTAMP,
+    "summary" TEXT, "description" TEXT NOT NULL DEFAULT '', "startDate" TEXT, "endDate" TEXT, "createdAt" DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE ("propertyId", "platform", "uid")
   )`);
   await database.$executeRawUnsafe(`CREATE TABLE "CalendarLink" (

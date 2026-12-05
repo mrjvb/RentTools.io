@@ -110,6 +110,7 @@ model Property {
   cleaningEnabled Boolean         @default(true) // master toggle for buffer / sameDayCleaning / potentialCleaning / unbookable computation; conflict detection still runs
   feedToken      String?          @unique // optional opt-in token gating the public iCal feed; null = public
   feedSlug       String?          @unique // durable URL identifier for the iCal feed; minted at creation, never changes
+  calendarShareToken String?      @unique // owner-only detailed booking calendar (guest names); never give to a platform
   createdAt      DateTime         @default(now())
   updatedAt      DateTime?
   reservations       Reservation[]
@@ -255,6 +256,7 @@ model CalendarEvent {
   platform   String   // source platform
   uid        String   // iCal event UID
   summary    String   @default("")
+  description String  @default("") // imported DESCRIPTION, shown only in the private booking calendar
   startDate  String   // YYYY-MM-DD
   endDate    String   // YYYY-MM-DD
   createdAt  DateTime @default(now())

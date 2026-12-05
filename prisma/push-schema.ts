@@ -304,6 +304,13 @@ CREATE TABLE IF NOT EXISTS "SyncLog" (
     `ALTER TABLE "GuestFormSubmission" ADD COLUMN "lastChangedAt" DATETIME`,
     `CREATE UNIQUE INDEX IF NOT EXISTS "GuestFormSubmission_tokenHash_key" ON "GuestFormSubmission"("tokenHash")`,
     `CREATE INDEX IF NOT EXISTS "GuestFormSubmission_status_idx" ON "GuestFormSubmission"("status")`,
+    // Private booking calendar: a second, owner-only iCal feed that carries
+    // guest names and booking details. Its token is deliberately distinct
+    // from feedToken, which is handed to Airbnb / Booking.com.
+    `ALTER TABLE "Property" ADD COLUMN "calendarShareToken" TEXT`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "Property_calendarShareToken_key" ON "Property"("calendarShareToken")`,
+    // Imported DESCRIPTION (e.g. Airbnb's reservation URL) for that feed.
+    `ALTER TABLE "CalendarEvent" ADD COLUMN "description" TEXT NOT NULL DEFAULT ''`,
   ];
 
   // Feedback table — site-wide visitor feedback queue. New table, so we

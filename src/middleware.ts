@@ -87,6 +87,7 @@ const PUBLIC_PATHS = [
   "/api/auth/google", // covers /api/auth/google + /callback + /one-tap (startsWith match)
   "/api/onboard", // covers /api/onboard + /api/onboard/test-platform (startsWith)
   "/api/calendar/feed",
+  "/api/calendar/bookings", // private booking calendar — gated by its own path token
   "/api/calendar/cron",
   "/api/health",
   "/api/site-config",

@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   calendarLinkUpdate: vi.fn(),
   calendarEventFindMany: vi.fn(),
   calendarEventUpsert: vi.fn(),
+  calendarEventUpdate: vi.fn(),
   calendarEventDeleteMany: vi.fn(),
   reservationFindMany: vi.fn(),
   reservationUpdateMany: vi.fn(),
@@ -27,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
     calendarEvent: {
       findMany: mocks.calendarEventFindMany,
       upsert: mocks.calendarEventUpsert,
+      update: mocks.calendarEventUpdate,
       deleteMany: mocks.calendarEventDeleteMany,
     },
     reservation: {
@@ -224,7 +226,7 @@ describe("calendar sync — authoritative snapshots", () => {
     const result = await syncAllCalendars({ propertyIds: [propertyId] });
     expect(result).toMatchObject({ newEvents: 0, updatedEvents: 1, removedEvents: 0, errors: 0 });
     expect(mocks.calendarEventUpsert).toHaveBeenCalledWith(expect.objectContaining({
-      update: { summary: "Reserved", startDate: oldEvent.startDate, endDate: "2099-08-24" },
+      update: { summary: "Reserved", description: "", startDate: oldEvent.startDate, endDate: "2099-08-24" },
     }));
     expect(mocks.calendarEventDeleteMany).not.toHaveBeenCalled();
     expect(mocks.reservationUpdateMany).toHaveBeenCalledWith({
@@ -280,5 +282,37 @@ describe("calendar sync — authoritative snapshots", () => {
     const result = await syncAllCalendars({ propertyIds: [propertyId] });
     expect(result).toMatchObject({ newEvents: 0, removedEvents: 0, errors: 0 });
     expect(mocks.calendarEventUpsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("calendar sync — imported descriptions", () => {
+  it("refreshes a changed DESCRIPTION quietly, without counting a booking update", async () => {
+    const body = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "BEGIN:VEVENT",
+      "UID:old-uid",
+      "DTSTART;VALUE=DATE:20990819",
+      "DTEND;VALUE=DATE:20990823",
+      "SUMMARY:Reserved",
+      "DESCRIPTION:Reservation URL: https://www.airbnb.com/hosting/reservations/details/HM1\\nPhone Number (Last 4 Digits): 1234",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, { status: 200 })));
+    mocks.calendarEventFindMany.mockResolvedValueOnce([{ ...oldEvent, description: "" }]);
+    mocks.calendarEventUpdate.mockResolvedValue({});
+
+    const result = await syncAllCalendars({ propertyIds: [propertyId] });
+
+    expect(result).toMatchObject({ newEvents: 0, updatedEvents: 0, removedEvents: 0, errors: 0 });
+    expect(mocks.calendarEventUpsert).not.toHaveBeenCalled();
+    expect(mocks.calendarEventUpdate).toHaveBeenCalledWith({
+      where: { id: oldEvent.id },
+      data: {
+        description:
+          "Reservation URL: https://www.airbnb.com/hosting/reservations/details/HM1\nPhone Number (Last 4 Digits): 1234",
+      },
+    });
   });
 });

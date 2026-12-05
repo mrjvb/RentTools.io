@@ -250,17 +250,33 @@ export async function syncAllCalendars(opts?: {
                   platform: link.platform,
                   uid: event.uid,
                   summary: event.summary,
+                  description: event.description ?? "",
                   startDate: event.startDate,
                   endDate: event.endDate,
                 },
                 update: {
                   summary: event.summary,
+                  description: event.description ?? "",
                   startDate: event.startDate,
                   endDate: event.endDate,
                 },
               });
               const previous = existingByUID.get(event.uid);
               if (previous) await refreshUneditedClaims(tx, propertyId, link.platform, previous, event);
+            }
+
+            // DESCRIPTION only feeds the private booking calendar. Refresh it
+            // quietly: it is not a booking change, so it must not count as an
+            // update, log a notice, or touch reservation claims.
+            const reconciled = new Set([...newEvents, ...updatedEvents].map((e) => e.uid));
+            for (const event of futureEvents) {
+              const previous = existingByUID.get(event.uid);
+              if (!previous || reconciled.has(event.uid)) continue;
+              if ((previous.description ?? "") === (event.description ?? "")) continue;
+              await tx.calendarEvent.update({
+                where: { id: previous.id },
+                data: { description: event.description ?? "" },
+              });
             }
 
             // Keep completed history when providers trim their exports.
