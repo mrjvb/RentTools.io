@@ -4,6 +4,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 import {
   buildBookingCalendarEvents,
+  buildCleaningEvents,
   escapeICalText,
   foldICalLine,
   serializeBookingCalendar,
@@ -128,5 +129,88 @@ describe("iCal text helpers", () => {
     const folded = foldICalLine("SUMMARY:" + "é".repeat(80));
     expect(folded.replace(/\r\n /g, "")).toBe("SUMMARY:" + "é".repeat(80));
     expect(folded).not.toContain("�");
+  });
+});
+
+describe("buildCleaningEvents", () => {
+  const settings = (over: Partial<Parameters<typeof buildCleaningEvents>[1]> = {}) => ({
+    minNights: 2,
+    bookingWindow: 40000, // fixtures sit far in the future
+    cleaningEnabled: true,
+    links: [{ bufferBefore: 1, bufferAfter: 1 }],
+    overrides: [],
+    ...over,
+  });
+  const stay = reservation({
+    name: "Zoë Müller",
+    checkIn: new Date("2099-03-10T00:00:00Z"),
+    checkOut: new Date("2099-03-14T00:00:00Z"),
+  });
+
+  it("marks the automatic buffer days before and after a stay as cleaning", () => {
+    const events = buildCleaningEvents(1, settings(), [stay], []);
+    expect(events.map((e) => [e.startDate, e.endDate, e.summary])).toEqual([
+      ["2099-03-09", "2099-03-10", "🧹 Cleaning"],
+      ["2099-03-15", "2099-03-16", "🧹 Cleaning"],
+    ]);
+    expect(events.every((e) => e.category === "Cleaning" && e.uid.startsWith("renttool-"))).toBe(true);
+    expect(events[0].description).toContain("Before: Zoë Müller (Booking.com), check-in 2099-03-10");
+    expect(events[1].description).toContain("After: Zoë Müller (Booking.com), check-out 2099-03-14");
+  });
+
+  it("merges consecutive buffer days into one event", () => {
+    const events = buildCleaningEvents(1, settings({ links: [{ bufferBefore: 0, bufferAfter: 2 }] }), [stay], []);
+    expect(events.map((e) => [e.startDate, e.endDate])).toEqual([["2099-03-15", "2099-03-17"]]);
+  });
+
+  it("uses the largest buffer across connected platforms, like the dashboard", () => {
+    const events = buildCleaningEvents(1, settings({
+      links: [{ bufferBefore: 0, bufferAfter: 1 }, { bufferBefore: 2, bufferAfter: 0 }],
+    }), [stay], []);
+    expect(events.map((e) => [e.startDate, e.endDate])).toEqual([
+      ["2099-03-08", "2099-03-10"],
+      ["2099-03-15", "2099-03-16"],
+    ]);
+  });
+
+  it("marks the checkout day when no buffer days are configured", () => {
+    const events = buildCleaningEvents(1, settings({ links: [{ bufferBefore: 0, bufferAfter: 0 }] }), [stay], []);
+    expect(events.map((e) => [e.startDate, e.summary])).toEqual([["2099-03-14", "🧹 Cleaning (checkout day)"]]);
+  });
+
+  it("includes imported platform stays", () => {
+    const events = buildCleaningEvents(1, settings({ links: [{ bufferBefore: 0, bufferAfter: 1 }] }), [], [
+      event({ startDate: "2099-05-01", endDate: "2099-05-03" }),
+    ]);
+    expect(events.map((e) => e.startDate)).toEqual(["2099-05-04"]);
+    expect(events[0].description).toContain("After: Reserved (Airbnb), check-out 2099-05-03");
+  });
+
+  it("shows manual cleanings with their note, and never labels a closed block as cleaning", () => {
+    const events = buildCleaningEvents(1, settings({
+      links: [],
+      overrides: [
+        { date: "2099-06-01", type: "cleaning", note: "Deep clean + windows" },
+        { date: "2099-06-02", type: "cleaning", note: "" },
+        { date: "2099-07-01", type: "closed", note: "Owner stay" },
+      ],
+    }), [], []);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ startDate: "2099-06-01", endDate: "2099-06-03", summary: "🧹 Cleaning (manual)" });
+    expect(events[0].description).toContain("Note: Deep clean + windows");
+  });
+
+  it("drops cleaning days on dates the host force-opened", () => {
+    const events = buildCleaningEvents(1, settings({
+      overrides: [{ date: "2099-03-15", type: "open", note: "" }],
+    }), [stay], []);
+    expect(events.map((e) => e.startDate)).toEqual(["2099-03-09"]);
+  });
+
+  it("returns nothing when cleaning is switched off for the property", () => {
+    expect(buildCleaningEvents(1, settings({
+      cleaningEnabled: false,
+      overrides: [{ date: "2099-06-01", type: "cleaning", note: "" }],
+    }), [stay], [])).toEqual([]);
   });
 });
